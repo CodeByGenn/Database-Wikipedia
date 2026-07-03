@@ -1,0 +1,81 @@
+CREATE TABLE IF NOT EXISTS UTENTE (
+id_utente INT NOT NULL,
+username VARCHAR(20) NOT NULL,
+pass_word VARCHAR(20) NOT NULL,
+email VARCHAR(255) NOT NULL,
+funzione VARCHAR(6) NOT NULL, PRIMARY KEY (id_utente),
+UNIQUE (username),
+UNIQUE (email)
+);
+CREATE TABLE IF NOT EXISTS REPUTAZIONE (
+n_pagine INT NOT NULL,
+n_modificheAcc INT,
+n_modificheProp INT,
+id_utente INT NOT NULL,
+FOREIGN KEY (id_utente) REFERENCES UTENTE (id_utente) ON
+DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS PAGINA (
+id_pagina INT NOT NULL,
+titolo VARCHAR(50) NOT NULL,
+ora_creazione TIME NOT NULL,
+data_creazione DATE NOT NULL,
+id_autore INT NOT NULL,
+PRIMARY KEY (id_pagina),
+FOREIGN KEY (id_autore) REFERENCES UTENTE (id_utente) ON
+DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS TESTO (
+id_testo INT NOT NULL,
+id_pagina INT NOT NULL,
+PRIMARY KEY (id_testo),
+FOREIGN KEY (id_pagina) REFERENCES PAGINA (id_pagina) ON
+DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS FRASE (
+id_frase INT NOT NULL,
+testo_frase VARCHAR(255),
+id_testo INT NOT NULL,
+PRIMARY KEY (id_frase),
+FOREIGN KEY (id_testo) REFERENCES TESTO (id_testo) ON
+11
+DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS MODIFICA (
+id_modifica INT NOT NULL,
+ora_modifica TIME,
+data_modifica DATE,
+nuovo_testo TEXT,
+vecchio_testo TEXT,
+stato VARCHAR(10),
+id_utente INT NOT NULL,
+PRIMARY KEY (id_modifica),
+FOREIGN KEY (id_utente) REFERENCES UTENTE (id_utente) ON
+DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS Link (
+url VARCHAR(255) NOT NULL,
+id_pagina INT NOT NULL,
+id_frase INT NOT NULL,
+PRIMARY KEY (url),
+FOREIGN KEY (id_pagina) REFERENCES Pagina(id_pagina) ON
+DELETE CASCADE,
+FOREIGN KEY (id_frase) REFERENCES Frase(id_frase) ON DELETE
+CASCADE
+);
+
+
+ALTER TABLE utente
+ADD CONSTRAINT checkFunzione CHECK (funzione IN (’Autore’, ’Utente’));
+
+–CONTROLLO CHE IL VECCHIO E IL NUOVO CONTENUTO SIANO DIVERSI
+ALTER TABLE modifica
+ADD CONSTRAINT checkContenuto CHECK (vecchio_testo <> nuovo_testo);
+
+–CONTROLLO LA DATA DI CREAZIONE DELLA PAGINA
+ALTER TABLE pagina
+ADD CONSTRAINT checkData CHECK (data_creazione <= CURRENT_DATE);
+
+–CONTROLLO LO STATO DELLA MODIFICA
+ALTER TABLE modifica
+ADD CONSTRAINT checkStato CHECK (stato IN(’Accettato’,’Rifiutato’,'Proposta'));
